@@ -33,5 +33,10 @@ Legenda: ✔ boleh, ✖ ditolak (403), ◐ boleh sebatas data miliknya / mapel/k
 | Pengumuman | buat/ubah/hapus global | ✔ | ✖ | ✖ |
 | Pengumuman | buat/ubah/hapus mapel | ✔ | ◐ mapel diampu | ✖ |
 | Dashboard | `GET /dashboard` | ✔ ringkasan admin | ✔ ringkasan guru | ✔ ringkasan siswa (isi ditentukan peran dari sesi, bukan parameter) |
+<<<<<<< HEAD
+=======
+| Pengaturan sekolah | lihat `GET /pengaturan` (identitas sekolah + tahun ajaran) | ✔ | ✔ | ✔ |
+| Pengaturan sekolah | ubah `PATCH /pengaturan` | ✔ | ✖ 403 | ✖ 403 |
+>>>>>>> 8146d72 (lanjutan)
 
 Catatan: baris ◐ adalah ringkasan; aturan persis ada di Policy. Bila ada ketidaksesuaian antara tabel ini dan kode, **kode yang berlaku** dan tabel ini harus dikoreksi. Tabel ini belum diverifikasi oleh test yang berjalan (lihat TEST-REPORT.md).

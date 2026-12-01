@@ -129,8 +129,25 @@ export const reportApi = {
   },
 }
 
+<<<<<<< HEAD
 // Pengaturan sekolah & leger nilai tidak punya endpoint di backend.
 export const settingApi = { get: nope('Pengaturan sekolah'), update: nope('Pengaturan sekolah') }
+=======
+// ---------------------------------------------------------------- Pengaturan sekolah (GET/PATCH /pengaturan; ubah = admin)
+// Validasi sisi klien sama dengan mode mock (pesan identik) supaya kesalahan umum tidak perlu bolak-balik ke server;
+// backend tetap memvalidasi ulang (422) dan menolak non-admin (403).
+export const settingApi = {
+  async get() { return A.mapSetting(A.item(await apiRequest('/pengaturan'))) },
+  async update(d) {
+    if (!String(d.schoolName ?? '').trim()) throw invalid('Nama sekolah wajib diisi.')
+    const m = /^(\d{4})\/(\d{4})$/.exec(String(d.academicYear ?? '').trim())
+    if (!m || Number(m[2]) !== Number(m[1]) + 1) throw invalid('Tahun ajaran harus berformat 2026/2027.')
+    if (!['Ganjil', 'Genap'].includes(d.semester)) throw invalid('Semester harus Ganjil atau Genap.')
+    return A.mapSetting(A.item(await apiRequest('/pengaturan', { method: 'PATCH', body: A.settingPayload(d) })))
+  },
+}
+// Leger nilai tidak punya endpoint di backend.
+>>>>>>> 8146d72 (lanjutan)
 export const ledgerApi = { get: nope('Leger nilai'), savePts: nope('Leger nilai'), setLocked: nope('Leger nilai'), pullCbt: nope('Sinkronisasi nilai CBT ke leger') }
 
 // ---------------------------------------------------------------- Presensi (jadwal sesi guru ↔ roster)

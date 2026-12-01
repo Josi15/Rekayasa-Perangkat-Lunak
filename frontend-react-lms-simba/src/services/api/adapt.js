@@ -142,6 +142,15 @@ export const mapSchedule = (j) => {
   }
 }
 
+<<<<<<< HEAD
+=======
+// ---- Pengaturan sekolah (GET/PATCH /pengaturan) ---------------------------------------------------
+// Backend: { nama_sekolah, tahun_ajaran: '2026/2027', semester: 'ganjil'|'genap', updated_at (null bila belum pernah disimpan) }.
+// Halaman: { schoolName, academicYear, semester: 'Ganjil'|'Genap' }.
+export const mapSetting = (s) => ({ schoolName: s.nama_sekolah ?? '', academicYear: s.tahun_ajaran ?? '', semester: s.semester === 'genap' ? 'Genap' : 'Ganjil' })
+export const settingPayload = (d) => ({ nama_sekolah: String(d.schoolName ?? '').trim(), tahun_ajaran: String(d.academicYear ?? '').trim(), semester: String(d.semester ?? '').toLowerCase() })
+
+>>>>>>> 8146d72 (lanjutan)
 // ---- Pengumuman -------------------------------------------------------------------------------
 export const mapAnnouncement = (a) => ({
   id: num(a.id_pengumuman), title: a.judul, body: a.isi,

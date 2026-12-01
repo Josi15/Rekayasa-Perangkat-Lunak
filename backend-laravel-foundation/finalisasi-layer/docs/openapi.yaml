@@ -24,6 +24,10 @@ tags:
 - name: Presensi
 - name: Pengumuman
 - name: Dashboard
+<<<<<<< HEAD
+=======
+- name: Pengaturan
+>>>>>>> 8146d72 (lanjutan)
 - name: Pengguna (admin)
 - name: Autentikasi
 paths:
@@ -4113,6 +4117,109 @@ paths:
       security:
       - cookieAuth: []
         csrfHeader: []
+<<<<<<< HEAD
+=======
+  /api/v1/pengaturan:
+    get:
+      tags:
+      - Pengaturan
+      summary: identitas sekolah + tahun ajaran aktif (semua peran login boleh membaca).
+      operationId: pengaturan_show
+      responses:
+        '200':
+          description: Berhasil. updated_at bernilai null selama admin belum pernah menyimpan (nilai yang tampil masih bawaan dari tanggal).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PengaturanSekolahResource'
+        '401':
+          description: 'Belum login / akun nonaktif (code: unauthenticated)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 'Terlalu banyak permintaan (code: too_many_requests, header Retry-After)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: GET /pengaturan — bila admin belum pernah menyimpan, nilai bawaan dihitung dari tanggal hari ini tanpa menulis ke database.
+      x-akses:
+        policy:
+        - view
+      security:
+      - cookieAuth: []
+        csrfHeader: []
+    patch:
+      tags:
+      - Pengaturan
+      summary: ubah identitas sekolah dan/atau tahun ajaran (admin).
+      operationId: pengaturan_update
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PengaturanSekolahResource'
+        '401':
+          description: 'Belum login / akun nonaktif (code: unauthenticated)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Tidak berwenang (code: forbidden)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Validasi gagal (code: validation_error, errors per field)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 'Terlalu banyak permintaan (code: too_many_requests, header Retry-After)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: PATCH /pengaturan — sebagian atau seluruh field; minimal satu harus dikirim. Field lain di body diabaikan.
+      x-akses:
+        policy:
+        - update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nama_sekolah:
+                  type: string
+                  maxLength: 150
+                tahun_ajaran:
+                  type: string
+                  pattern: '^[0-9]{4}/[0-9]{4}$'
+                  example: 2026/2027
+                semester:
+                  type: string
+                  enum:
+                  - ganjil
+                  - genap
+      security:
+      - cookieAuth: []
+        csrfHeader: []
+>>>>>>> 8146d72 (lanjutan)
   /api/v1/pengumpulan/saya:
     get:
       tags:
@@ -6233,6 +6340,27 @@ components:
         peran: {}
         aktif: {}
         nonaktif_pada: {}
+<<<<<<< HEAD
+=======
+    PengaturanSekolahResource:
+      type: object
+      description: Identitas sekolah + tahun ajaran aktif. updated_at bernilai null selama admin belum pernah menyimpan (nilai yang tampil masih bawaan).
+      properties:
+        nama_sekolah:
+          type: string
+        tahun_ajaran:
+          type: string
+          example: 2026/2027
+        semester:
+          type: string
+          enum:
+          - ganjil
+          - genap
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+>>>>>>> 8146d72 (lanjutan)
     KelasResource:
       type: object
       description: Relasi (wali) dan jumlah_siswa hanya muncul bila dimuat controller (with / withCount). Kelas

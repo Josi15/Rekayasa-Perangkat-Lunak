@@ -5,7 +5,12 @@ import { apiRequest, fetchAll, resetCsrf, onUnauthorized, ApiError } from '../se
 import { authApi } from '../services/api/authApi'
 import { userApi, classApi } from '../services/api/masterApi'
 import { materialApi, assignmentApi, submissionApi, teacherAssignmentApi } from '../services/api/contentApi'
+<<<<<<< HEAD
 import { weekly, scheduleApi, attendanceApi } from '../services/api/activityApi'
+=======
+import { weekly, scheduleApi, attendanceApi, settingApi } from '../services/api/activityApi'
+import { loadTerm, termOf } from '../services/api/teacherViewApi'
+>>>>>>> 8146d72 (lanjutan)
 import { invalidateCatalog } from '../services/api/catalog'
 import * as A from '../services/api/adapt'
 
@@ -281,3 +286,60 @@ test('attendanceApi (admin): roster per sesi, koreksi pakai PATCH bila sudah ada
   const url = new URL(calls.find((c) => c.path === '/rekap/presensi').url, 'http://x')
   expect(url.searchParams.get('dari')).toBe('2026-11-01'); expect(url.searchParams.get('sampai')).toBe('2026-11-13'); expect(url.searchParams.get('id_kelas')).toBe('1')
 })
+<<<<<<< HEAD
+=======
+
+// ------------------------------------------------------------ pengaturan sekolah (GET/PATCH /pengaturan)
+test('mapSetting/settingPayload: semester ganjil/genap ↔ Ganjil/Genap; payload dipangkas dan huruf kecil', () => {
+  expect(A.mapSetting({ nama_sekolah: 'SMA X', tahun_ajaran: '2026/2027', semester: 'genap', updated_at: null })).toEqual({ schoolName: 'SMA X', academicYear: '2026/2027', semester: 'Genap' })
+  expect(A.mapSetting({ nama_sekolah: 'SMA X', tahun_ajaran: '2026/2027', semester: 'ganjil' }).semester).toBe('Ganjil')
+  expect(A.settingPayload({ schoolName: '  SMA Baru ', academicYear: ' 2027/2028 ', semester: 'Genap' })).toEqual({ nama_sekolah: 'SMA Baru', tahun_ajaran: '2027/2028', semester: 'genap' })
+})
+
+test('settingApi.get: GET /pengaturan dipetakan ke bentuk halaman', async () => {
+  route('GET', '/pengaturan', () => res(200, { data: { nama_sekolah: 'SMA Simba', tahun_ajaran: '2026/2027', semester: 'ganjil', updated_at: null } }))
+  expect(await settingApi.get()).toEqual({ schoolName: 'SMA Simba', academicYear: '2026/2027', semester: 'Ganjil' })
+  expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['GET /pengaturan'])
+})
+
+test('settingApi.update: PATCH berisi field Indonesia; hasilnya dipetakan; input tidak valid ditolak TANPA permintaan jaringan', async () => {
+  route('PATCH', '/pengaturan', ({ init }) => { const b = JSON.parse(init.body); return res(200, { data: { ...b, updated_at: '2026-11-20T12:00:00+07:00' } }) })
+  const r = await settingApi.update({ schoolName: ' SMA Baru ', academicYear: '2027/2028', semester: 'Genap' })
+  expect(r).toEqual({ schoolName: 'SMA Baru', academicYear: '2027/2028', semester: 'Genap' })
+  const patch = calls.find((c) => c.method === 'PATCH')
+  expect(JSON.parse(patch.init.body)).toEqual({ nama_sekolah: 'SMA Baru', tahun_ajaran: '2027/2028', semester: 'genap' })
+  expect(patch.init.headers['X-XSRF-TOKEN']).toBe('tok') // permintaan tulis membawa token CSRF
+
+  const n = calls.length
+  await expect(settingApi.update({ schoolName: '  ', academicYear: '2026/2027', semester: 'Ganjil' })).rejects.toMatchObject({ status: 422, message: 'Nama sekolah wajib diisi.' })
+  await expect(settingApi.update({ schoolName: 'X', academicYear: '2026/2028', semester: 'Ganjil' })).rejects.toThrow('berformat')
+  await expect(settingApi.update({ schoolName: 'X', academicYear: '2026/2027', semester: 'Tengah' })).rejects.toThrow('Ganjil atau Genap')
+  expect(calls.length).toBe(n)
+})
+
+test('settingApi.update: 403 (bukan admin) dan 422 dari server diteruskan sebagai ApiError', async () => {
+  route('PATCH', '/pengaturan', () => res(403, { message: 'This action is unauthorized.', code: 'forbidden' }))
+  await expect(settingApi.update({ schoolName: 'X', academicYear: '2026/2027', semester: 'Ganjil' })).rejects.toMatchObject({ status: 403, code: 'forbidden' })
+  routes.length = 0
+  route('PATCH', '/pengaturan', () => res(422, { message: 'Data tidak valid.', code: 'validation_error', errors: { tahun_ajaran: ['Tahun ajaran harus berformat 2026/2027 (dua tahun yang berurutan).'] } }))
+  const e = await settingApi.update({ schoolName: 'X', academicYear: '2026/2027', semester: 'Ganjil' }).catch((x) => x)
+  expect(e).toBeInstanceOf(ApiError); expect(e.status).toBe(422); expect(e.message).toContain('berformat 2026/2027')
+})
+
+test('loadTerm: memakai pengaturan sekolah dari backend; bila gagal jatuh ke turunan tanggal', async () => {
+  route('GET', '/pengaturan', () => res(200, { data: { nama_sekolah: 'SMA Simba', tahun_ajaran: '2030/2031', semester: 'genap', updated_at: '2026-11-20T12:00:00+07:00' } }))
+  expect(await loadTerm()).toEqual({ academicYear: '2030/2031', semester: 'Genap' })
+  routes.length = 0
+  route('GET', '/pengaturan', () => res(500, { message: 'boom' }))
+  expect(await loadTerm()).toEqual(termOf())
+  routes.length = 0
+  route('GET', '/pengaturan', () => res(200, null)) // respons kosong tidak boleh membuat halaman guru error
+  expect(await loadTerm()).toEqual(termOf())
+})
+
+test('termOf: Juli–Desember Ganjil, Januari–Juni Genap (sama dengan bawaan backend)', () => {
+  expect(termOf(new Date(2026, 5, 30))).toEqual({ academicYear: '2025/2026', semester: 'Genap' })
+  expect(termOf(new Date(2026, 6, 1))).toEqual({ academicYear: '2026/2027', semester: 'Ganjil' })
+  expect(termOf(new Date(2027, 0, 1))).toEqual({ academicYear: '2026/2027', semester: 'Genap' })
+})
+>>>>>>> 8146d72 (lanjutan)
