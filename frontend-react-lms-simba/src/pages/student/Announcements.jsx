@@ -1,38 +1,48 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageHeader from '../../components/common/PageHeader.jsx'
-import { Card, Pill } from '../../components/student/ui.jsx'
-import CheckInCard from '../../components/student/CheckInCard.jsx'
+import { EmptyState } from '../../components/common/States.jsx'
+import SearchBar from '../../components/tables/SearchBar.jsx'
+import Chips from '../../components/student/Chips.jsx'
 import AsyncBoundary from '../../components/student/AsyncBoundary.jsx'
 import { useAsync } from '../../hooks/useAsync.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { studentAttendance } from '../../services/index.js'
+import { studentNotices } from '../../services/index.js'
 import { fmtDate } from '../../utils/date.js'
 
-export default function Attendance() {
+export default function Announcements() {
   const { user } = useAuth()
-  const state = useAsync(useCallback(() => studentAttendance.get(user.id), [user.id]))
+  const state = useAsync(useCallback(() => studentNotices.listAnnouncements(user.id), [user.id]))
   return (
     <>
-      <PageHeader title="Presensi Mandiri" description="Catat kehadiran harian dan pantau rekap semester." breadcrumb={[{ label: 'Beranda', to: '/student' }, { label: 'Presensi Mandiri' }]} />
-      <AsyncBoundary state={state}>
-        {(a) => (
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="space-y-5 lg:col-span-1">
-              <CheckInCard uid={user.id} checkedIn={a.checkedIn} onChanged={state.reload} />
-              <Card title="Rekap semester">
-                <p className="text-3xl font-extrabold text-slate-900">{String(a.pct).replace('.', ',')}% <Pill>{a.label}</Pill></p>
-                <div className="my-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-600" style={{ width: `${a.pct}%` }} /></div>
-                <p className="text-sm text-slate-600">Hadir {a.present} dari {a.total} sesi tatap muka · {a.permit} izin</p>
-              </Card>
-            </div>
-            <Card title="Riwayat presensi terbaru" className="lg:col-span-2">
-              <ul className="divide-y divide-simba-line text-sm">
-                {a.history.map((h) => <li key={h.date} className="flex items-center justify-between py-2.5"><span>{fmtDate(h.date)}</span><span className="text-slate-500">{h.time !== '-' ? `${h.time} WIB` : ''}</span><Pill tone={h.status === 'Hadir' ? 'green' : 'amber'}>{h.status}</Pill></li>)}
-              </ul>
-            </Card>
-          </div>
-        )}
-      </AsyncBoundary>
+      <PageHeader title="Pengumuman" breadcrumb={[{ label: 'Beranda', to: '/student' }, { label: 'Pengumuman' }]} />
+      <AsyncBoundary state={state}>{(items) => <List items={items} />}</AsyncBoundary>
+    </>
+  )
+}
+
+function List({ items }) {
+  const [filter, setFilter] = useState('all')
+  const [q, setQ] = useState('')
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase()
+    return items.filter((a) => (filter === 'all' || !a.read) && (!s || [a.title, a.body, a.category].some((v) => v.toLowerCase().includes(s))))
+  }, [items, filter, q])
+  return (
+    <>
+      <div className="mb-3"><Chips value={filter} onChange={setFilter} options={[['all', 'Semua', items.length], ['unread', 'Belum dibaca', items.filter((a) => !a.read).length]]} /></div>
+      <div className="mb-4"><SearchBar value={q} onChange={setQ} placeholder="Cari pengumuman..." /></div>
+      {shown.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white"><EmptyState title="Pengumuman tidak ditemukan" /></div> : (
+        <div className="space-y-2">
+          {shown.map((a) => (
+            <Link key={a.id} to={`/student/announcements/${a.id}`} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 hover:border-brand-500">
+              <span className={`mt-2 size-2 shrink-0 rounded-full ${a.read ? 'bg-transparent' : 'bg-brand-600'}`} aria-label={a.read ? 'Sudah dibaca' : 'Belum dibaca'} />
+              <div className="min-w-0"><p className={`text-slate-900 ${a.read ? '' : 'font-semibold'}`}>{a.title}</p><p className="truncate text-sm text-slate-500">{a.body.replace(/\n+/g, ' ')}</p>
+                <p className="mt-1 text-xs text-slate-400">{a.category} · {a.author} · {fmtDate(a.at)}</p></div>
+            </Link>
+          ))}
+        </div>
+      )}
     </>
   )
 }
