@@ -129,10 +129,6 @@ export const reportApi = {
   },
 }
 
-<<<<<<< HEAD
-// Pengaturan sekolah & leger nilai tidak punya endpoint di backend.
-export const settingApi = { get: nope('Pengaturan sekolah'), update: nope('Pengaturan sekolah') }
-=======
 // ---------------------------------------------------------------- Pengaturan sekolah (GET/PATCH /pengaturan; ubah = admin)
 // Validasi sisi klien sama dengan mode mock (pesan identik) supaya kesalahan umum tidak perlu bolak-balik ke server;
 // backend tetap memvalidasi ulang (422) dan menolak non-admin (403).
@@ -147,7 +143,6 @@ export const settingApi = {
   },
 }
 // Leger nilai tidak punya endpoint di backend.
->>>>>>> 8146d72 (lanjutan)
 export const ledgerApi = { get: nope('Leger nilai'), savePts: nope('Leger nilai'), setLocked: nope('Leger nilai'), pullCbt: nope('Sinkronisasi nilai CBT ke leger') }
 
 // ---------------------------------------------------------------- Presensi (jadwal sesi guru ↔ roster)

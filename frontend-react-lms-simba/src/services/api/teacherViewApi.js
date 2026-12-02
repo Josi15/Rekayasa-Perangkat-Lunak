@@ -6,22 +6,13 @@ const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1
 const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000))
 const JP_MIN = 45
 
-<<<<<<< HEAD
-// Tahun ajaran diturunkan dari tanggal (Juli–Desember = Ganjil, Januari–Juni = Genap); backend belum punya pengaturan tahun ajaran.
-=======
 // Cadangan tahun ajaran dari tanggal (Juli–Desember = Ganjil, Januari–Juni = Genap). Sama dengan nilai bawaan backend
 // (App\Support\TahunAjaran::untuk) saat admin belum menyimpan pengaturan.
->>>>>>> 8146d72 (lanjutan)
 export function termOf(d = new Date()) {
   const y = d.getFullYear(), ganjil = d.getMonth() >= 6
   return { academicYear: ganjil ? `${y}/${y + 1}` : `${y - 1}/${y}`, semester: ganjil ? 'Ganjil' : 'Genap' }
 }
 
-<<<<<<< HEAD
-// ---- Konteks guru (teks header halaman: mapel, wali kelas, NIP) dibaca dari backend, bukan data demo.
-export async function loadTeacherContext() {
-  const [me, cat] = await Promise.all([apiRequest('/profil').then(A.item), loadCatalog()])
-=======
 // Tahun ajaran + semester aktif dari pengaturan sekolah (GET /pengaturan, diatur admin). Bila permintaan gagal
 // (jaringan, 5xx), halaman guru tetap tampil memakai turunan tanggal.
 export async function loadTerm() {
@@ -31,27 +22,19 @@ export async function loadTerm() {
 // ---- Konteks guru (teks header halaman: mapel, wali kelas, NIP) dibaca dari backend, bukan data demo.
 export async function loadTeacherContext() {
   const [me, cat, term] = await Promise.all([apiRequest('/profil').then(A.item), loadCatalog(), loadTerm()])
->>>>>>> 8146d72 (lanjutan)
   const home = cat.kelas.find((k) => Number(k.id_wali) === Number(me.id_pengguna))
   return {
     nip: me.nip ?? '-', subject: cat.mapel.map((m) => m.nama_mapel).join(', ') || '-',
     homeroom: { classId: home ? Number(home.id_kelas) : 0, name: home?.nama_kelas ?? '-', total: home?.jumlah_siswa ?? 0 },
-<<<<<<< HEAD
-    ...termOf(),
-=======
     ...term,
->>>>>>> 8146d72 (lanjutan)
   }
 }
 
 // ---- Matriks jadwal mingguan (Senin–Jumat) dari sesi jadwal guru.
 export const teacherScheduleApi = {
   async get() {
-<<<<<<< HEAD
-    const [raw, cat] = await Promise.all([fetchAll('/jadwal'), loadCatalog()])
-=======
     const [raw, cat, term] = await Promise.all([fetchAll('/jadwal'), loadCatalog(), loadTerm()])
->>>>>>> 8146d72 (lanjutan)
+
     const week = (await import('./activityApi')).weekly(raw.map(A.mapSchedule)).filter((r) => r.dayIndex >= 1 && r.dayIndex <= 5)
     const slotKeys = [...new Set(week.map((r) => `${r.time}|${r.endTime}`))].sort()
     const rows = slotKeys.map((k, i) => { const [start, end] = k.split('|'); const m = mins(`2000-01-01T${start}`, `2000-01-01T${end}`); return { type: 'slot', id: `s${i + 1}`, label: `Sesi ${i + 1}`, start, end, jp: Math.max(1, Math.round(m / JP_MIN)) } })
@@ -63,11 +46,8 @@ export const teacherScheduleApi = {
     const jpOf = Object.fromEntries(rows.map((r) => [r.id, r.jp]))
     const teaching = Object.entries(cells).filter(([, c]) => c.kind === 'teach')
     const studentCount = Object.fromEntries(cat.kelas.map((k) => [k.nama_kelas, k.jumlah_siswa ?? 0]))
-<<<<<<< HEAD
-    return { ...termOf(), standardJp: 24, days, studentCount, rows, cells, labs: [], jp: teaching.reduce((s, [k]) => s + jpOf[k.split('-')[0]], 0), classes: [...new Set(teaching.map(([, c]) => c.className))] }
-=======
     return { ...term, standardJp: 24, days, studentCount, rows, cells, labs: [], jp: teaching.reduce((s, [k]) => s + jpOf[k.split('-')[0]], 0), classes: [...new Set(teaching.map(([, c]) => c.className))] }
->>>>>>> 8146d72 (lanjutan)
+
   },
 }
 

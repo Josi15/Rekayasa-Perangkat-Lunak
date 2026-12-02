@@ -5,12 +5,8 @@ import { apiRequest, fetchAll, resetCsrf, onUnauthorized, ApiError } from '../se
 import { authApi } from '../services/api/authApi'
 import { userApi, classApi } from '../services/api/masterApi'
 import { materialApi, assignmentApi, submissionApi, teacherAssignmentApi } from '../services/api/contentApi'
-<<<<<<< HEAD
-import { weekly, scheduleApi, attendanceApi } from '../services/api/activityApi'
-=======
 import { weekly, scheduleApi, attendanceApi, settingApi } from '../services/api/activityApi'
 import { loadTerm, termOf } from '../services/api/teacherViewApi'
->>>>>>> 8146d72 (lanjutan)
 import { invalidateCatalog } from '../services/api/catalog'
 import * as A from '../services/api/adapt'
 
@@ -286,8 +282,6 @@ test('attendanceApi (admin): roster per sesi, koreksi pakai PATCH bila sudah ada
   const url = new URL(calls.find((c) => c.path === '/rekap/presensi').url, 'http://x')
   expect(url.searchParams.get('dari')).toBe('2026-11-01'); expect(url.searchParams.get('sampai')).toBe('2026-11-13'); expect(url.searchParams.get('id_kelas')).toBe('1')
 })
-<<<<<<< HEAD
-=======
 
 // ------------------------------------------------------------ pengaturan sekolah (GET/PATCH /pengaturan)
 test('mapSetting/settingPayload: semester ganjil/genap ↔ Ganjil/Genap; payload dipangkas dan huruf kecil', () => {
@@ -342,4 +336,3 @@ test('termOf: Juli–Desember Ganjil, Januari–Juni Genap (sama dengan bawaan b
   expect(termOf(new Date(2026, 6, 1))).toEqual({ academicYear: '2026/2027', semester: 'Ganjil' })
   expect(termOf(new Date(2027, 0, 1))).toEqual({ academicYear: '2026/2027', semester: 'Genap' })
 })
->>>>>>> 8146d72 (lanjutan)

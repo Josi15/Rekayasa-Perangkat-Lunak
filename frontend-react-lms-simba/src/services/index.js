@@ -22,8 +22,4 @@ export const gradeService = createResource(d.grades)
 export const scheduleService = createResource(d.schedules)
 export const announcementService = createResource(d.announcements)
 export const reportService = createResource(d.reports)
-<<<<<<< HEAD
-export const settingService = createResource(d.settings)
-=======
 export { settingService } from './settingService.js' // pick(mock, API): tanpa ini halaman Pengaturan selalu memakai data simulasi
->>>>>>> 8146d72 (lanjutan)

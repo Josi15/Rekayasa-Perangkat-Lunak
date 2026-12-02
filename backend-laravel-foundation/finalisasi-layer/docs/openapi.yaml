@@ -24,10 +24,7 @@ tags:
 - name: Presensi
 - name: Pengumuman
 - name: Dashboard
-<<<<<<< HEAD
-=======
 - name: Pengaturan
->>>>>>> 8146d72 (lanjutan)
 - name: Pengguna (admin)
 - name: Autentikasi
 paths:
@@ -4117,8 +4114,6 @@ paths:
       security:
       - cookieAuth: []
         csrfHeader: []
-<<<<<<< HEAD
-=======
   /api/v1/pengaturan:
     get:
       tags:
@@ -4219,7 +4214,6 @@ paths:
       security:
       - cookieAuth: []
         csrfHeader: []
->>>>>>> 8146d72 (lanjutan)
   /api/v1/pengumpulan/saya:
     get:
       tags:
@@ -6340,8 +6334,6 @@ components:
         peran: {}
         aktif: {}
         nonaktif_pada: {}
-<<<<<<< HEAD
-=======
     PengaturanSekolahResource:
       type: object
       description: Identitas sekolah + tahun ajaran aktif. updated_at bernilai null selama admin belum pernah menyimpan (nilai yang tampil masih bawaan).
@@ -6360,7 +6352,6 @@ components:
           type: string
           format: date-time
           nullable: true
->>>>>>> 8146d72 (lanjutan)
     KelasResource:
       type: object
       description: Relasi (wali) dan jumlah_siswa hanya muncul bila dimuat controller (with / withCount). Kelas

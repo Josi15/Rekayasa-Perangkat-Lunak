@@ -10,10 +10,7 @@ use App\Http\Controllers\Api\V1\KuisController;
 use App\Http\Controllers\Api\V1\MataPelajaranController;
 use App\Http\Controllers\Api\V1\MateriController;
 use App\Http\Controllers\Api\V1\NilaiController;
-<<<<<<< HEAD
-=======
 use App\Http\Controllers\Api\V1\PengaturanController;
->>>>>>> 8146d72 (lanjutan)
 use App\Http\Controllers\Api\V1\PengumpulanController;
 use App\Http\Controllers\Api\V1\PengumumanController;
 use App\Http\Controllers\Api\V1\PresensiController;
@@ -154,13 +151,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Dashboard (Backend 9): statistik dihitung dari database sesuai peran pemanggil.
         Route::get('dashboard', [DashboardController::class, 'show'])->name('dashboard.show');
 
-<<<<<<< HEAD
-=======
         // Pengaturan sekolah (Tahap 7): identitas sekolah + tahun ajaran. Dibaca semua peran, diubah admin (PengaturanSekolahPolicy).
         Route::get('pengaturan', [PengaturanController::class, 'show'])->name('pengaturan.show');
         Route::patch('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
->>>>>>> 8146d72 (lanjutan)
         // Area admin: peran dicek di server dari database (bukan dari input klien).
         Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
             Route::get('pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');

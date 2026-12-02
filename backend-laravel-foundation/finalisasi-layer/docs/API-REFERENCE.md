@@ -1,11 +1,7 @@
 # Referensi Endpoint LMS Simba
 
-<<<<<<< HEAD
-> Dibangkitkan dari kode oleh `verify/gen_openapi.py` (jumlah endpoint: 94). Spesifikasi lengkap: `openapi.yaml`.
-=======
 > Dibangkitkan dari kode oleh `verify/gen_openapi.py` (jumlah endpoint: 96). Spesifikasi lengkap: `openapi.yaml`.
 > Catatan Tahap 7: bagian "Pengaturan" (2 endpoint) ditambahkan MANUAL dengan format yang sama karena generator tidak bisa dijalankan di lingkungan penyusun (membutuhkan `audit_routes.py` yang tidak ada di repositori). Jalankan ulang generator saat Laravel terpasang agar dokumen kembali murni hasil kode.
->>>>>>> 8146d72 (lanjutan)
 > Basis URL `/api/v1`. Semua endpoint selain "publik" memerlukan sesi login + akun aktif. "role:admin" = dicek middleware; "login" = otorisasi per baris lewat policy (kolom Policy) dan/atau pembatasan data pada query.
 
 ## Autentikasi
@@ -108,8 +104,6 @@
 | POST | `/pengumpulan/{pengumpulan}/nilai` | login | beri | 201 | Beri nilai pengumpulan tugas (guru pengampu) | nilai, umpan_balik | grade_exists |
 | GET | `/siswa/{siswa}/nilai` | login | viewNilai | 200 | guru hanya melihat nilai pada mapel yang diampunya. | - | - |
 
-<<<<<<< HEAD
-=======
 ## Pengaturan
 
 | Metode | Path | Akses | Policy | Sukses | Ringkasan | Field input | Kode 409 |
@@ -117,7 +111,6 @@
 | GET | `/pengaturan` | login | view | 200 | identitas sekolah + tahun ajaran aktif; semua peran boleh membaca. Bila admin belum pernah menyimpan, nilai bawaan dihitung dari tanggal (tanpa menulis ke database; `updated_at` = null). | - | - |
 | PATCH | `/pengaturan` | login | update | 200 | hanya admin (403 untuk guru/siswa); ubah sebagian atau seluruh field, minimal satu dikirim. `tahun_ajaran` berformat `2026/2027` (dua tahun berurutan), `semester` huruf kecil `ganjil` atau `genap`. | nama_sekolah, semester, tahun_ajaran | - |
 
->>>>>>> 8146d72 (lanjutan)
 ## Pengguna (admin)
 
 | Metode | Path | Akses | Policy | Sukses | Ringkasan | Field input | Kode 409 |
