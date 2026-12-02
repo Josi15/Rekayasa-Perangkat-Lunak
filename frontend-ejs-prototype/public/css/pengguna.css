@@ -71,6 +71,3 @@ main{padding-top:0}
 /* Tabel dengan lebar kolom tetap: tidak bergeser saat pindah halaman/filter */
 table{table-layout:fixed}
 th,td{overflow-wrap:anywhere}
-tbody tr{height:92px}
-.nm b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.nm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}

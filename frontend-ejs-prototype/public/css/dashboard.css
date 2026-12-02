@@ -92,6 +92,3 @@ main{padding-top:0}
 /* Tabel dengan lebar kolom tetap: tidak bergeser saat pindah halaman/filter */
 table{table-layout:fixed}
 th,td{overflow-wrap:anywhere}
-tbody tr{height:100px}
-.kls small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-td > b,.nip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

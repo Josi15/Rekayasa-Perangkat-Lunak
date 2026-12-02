@@ -36,19 +36,20 @@
 
     <div class="card">
       <div class="dh"><div><h2 id="dn"></h2><span class="pill" id="dc"></span><p>Tahun Ajaran 2024/2025 Genap | Kurikulum Merdeka</p></div>
-        <div class="ab"><button class="btn g" data-t="Pindah Massal Siswa">⇄ Pindah Massal Siswa</button><button class="btn" data-t="Tambah / Mutasi Siswa">👤 + Tambah / Mutasi Siswa</button></div></div>
+        <div class="ab"><button class="btn g" id="bpindah">⇄ Pindah Massal Siswa</button><button class="btn" id="btambah">👤 + Tambah / Mutasi Siswa</button></div></div>
       <div class="info"><div class="ibx"><span class="ic">🪪</span><div><small>Wali Kelas Terdaftar</small><b id="dw"></b></div></div><div class="ibx"><span class="ic">🚻</span><div><small>Komposisi Gender</small><b id="dg"></b></div></div></div>
       <div class="fl"><label class="fs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="sq" placeholder="Cari nama siswa, NISN, atau n..."></label>
         <select id="sg"><option value="">Semua Gender</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
         <select id="ss"><option value="">Semua Status</option><option value="k">Pengurus Kelas</option><option value="a">Anggota</option></select></div>
       <div class="tw"><table>
-<colgroup><col style="width:17%"><col style="width:27%"><col style="width:8%"><col style="width:14%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>NISN /<br>Identitas</th><th>Nama Lengkap Siswa</th><th>L/P</th><th>Presensi</th><th>Nilai<br>Rata-rata</th><th>Peran Kelas</th></tr></thead><tbody id="tb"></tbody></table></div>
+<colgroup><col style="width:5%"><col style="width:15%"><col style="width:25%"><col style="width:8%"><col style="width:14%"><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th class="ckc"><input type="checkbox" id="ckall" aria-label="Pilih semua di halaman ini"></th><th>NISN /<br>Identitas</th><th>Nama Lengkap Siswa</th><th>L/P</th><th>Presensi</th><th>Nilai<br>Rata-rata</th><th>Peran Kelas</th></tr></thead><tbody id="tb"></tbody></table></div>
       <div class="pg"><span id="info"></span><div class="pn" id="pn"></div></div>
     </div>
   </section>
 </main>
   </div>
 </div>
+<div class="mdl" id="mdl" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 <script src="/js/rombel.js"></script>
 </body>

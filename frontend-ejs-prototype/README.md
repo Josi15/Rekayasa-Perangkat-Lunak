@@ -27,3 +27,8 @@ Menu admin dipangkas jadi 6: dashboard, pengguna, rombel, mapel, jadwal, sistem.
 - public/js/<halaman>.js -> interaksi + data contoh (belum memakai data/*.js; sambungkan ke backend nanti)
 - Halaman presensi, materi, tugas, kuis tetap ada (tidak masuk menu baru) dan memakai sidebar lama.
 - File lama enam halaman dicadangkan di _cadangan_sebelum_redesain/
+
+## Assign siswa ke rombel (halaman /admin/rombel)
+- "Tambah / Mutasi Siswa": pilih siswa yang belum punya kelas (cek kapasitas 36)
+- Centang siswa di tabel -> "Pindah Massal Siswa": pindah ke rombel lain atau keluarkan dari rombel
+- Aturan: 1 siswa = 1 rombel; rombel tidak boleh melebihi kapasitas. Data masih contoh di public/js/rombel.js
