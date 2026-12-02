@@ -24,6 +24,33 @@ export function validatePassword(v) {
   return e
 }
 
+export const PHOTO_EXT = ['jpg', 'jpeg', 'png', 'webp']
+export const PHOTO_MAX_MB = 2
+export function validatePhoto(file) {
+  const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : ''
+  if (!PHOTO_EXT.includes(ext) || !file.type.startsWith('image/')) return `Tipe foto tidak didukung (hanya ${PHOTO_EXT.join(', ').toUpperCase()}).`
+  if (file.size === 0) return 'Berkas foto kosong.'
+  if (file.size > PHOTO_MAX_MB * 1048576) return `Ukuran foto melebihi batas ${PHOTO_MAX_MB} MB.`
+  return null
+}
+// Memotong persegi & mengecilkan foto agar muat di localStorage (simulasi; diganti unggah ke backend).
+export function readPhoto(file, size = 256) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const side = Math.min(img.width, img.height)
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = size
+      canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Berkas bukan gambar yang valid.')) }
+    img.src = url
+  })
+}
+
 export const studentProfile = {
   async get(uid) {
     const session = authService.getSession()
@@ -31,8 +58,17 @@ export const studentProfile = {
   },
   async update(uid, v) {
     if (Object.keys(validateProfile(v)).length) throw new Error('Data profil tidak valid.')
-    store.set(KEY(uid), { phone: v.phone.trim(), address: v.address.trim() })
+    store.set(KEY(uid), { ...store.get(KEY(uid), {}), phone: v.phone.trim(), address: v.address.trim() })
     authService.updateSession({ name: v.name.trim(), email: v.email.trim().toLowerCase() })
+    return this.get(uid)
+  },
+  async updatePhoto(uid, photo) {
+    store.set(KEY(uid), { ...store.get(KEY(uid), {}), photo })
+    return this.get(uid)
+  },
+  async removePhoto(uid) {
+    const { photo: _removed, ...rest } = store.get(KEY(uid), {})
+    store.set(KEY(uid), rest)
     return this.get(uid)
   },
   // Simulasi: tidak ada perubahan kata sandi yang tersimpan.
