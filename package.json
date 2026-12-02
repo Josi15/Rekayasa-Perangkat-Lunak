@@ -1,0 +1,44 @@
+{
+
+  "name": "simba",
+  "private": true,
+  "description": "LMS Simba — repo gabungan. Frontend utama: frontend-react-lms-simba; backend: overlay Laravel (backend-laravel-foundation)",
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "scripts": {
+    "setup": "npm --prefix frontend-react-lms-simba install",
+    "dev": "npm --prefix frontend-react-lms-simba run dev:mock",
+    "dev:api": "npm --prefix frontend-react-lms-simba run dev",
+    "build": "npm --prefix frontend-react-lms-simba run build",
+    "lint": "npm --prefix frontend-react-lms-simba run lint",
+    "test": "npm --prefix frontend-react-lms-simba test",
+    "check:routes": "npm --prefix frontend-react-lms-simba run check:routes",
+    "verify": "npm --prefix frontend-react-lms-simba run verify"
+
+  "name": "lms-simba",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^15.14.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "^6.0.0"
+  }
+}

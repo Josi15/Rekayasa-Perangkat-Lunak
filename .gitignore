@@ -1,0 +1,15 @@
+# Dependensi & build
+node_modules/
+dist/
+vendor/
+
+# Rahasia lokal
+.env
+.env.local
+
+# Berkas sementara
+*.bak
+.DS_Store
+
+# Kredensial akun (password asli) TIDAK boleh masuk repo
+kredensial*.csv
