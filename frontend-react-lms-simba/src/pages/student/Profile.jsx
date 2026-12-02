@@ -1,14 +1,16 @@
-import { useCallback, useState } from 'react'
-import { Download, GraduationCap } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { Camera, Download, GraduationCap } from 'lucide-react'
 import { Card, Pill } from '../../components/student/ui.jsx'
 import { Modal } from '../../components/common/Modal.jsx'
 import ProfileForm from '../../components/forms/ProfileForm.jsx'
 import PasswordForm from '../../components/forms/PasswordForm.jsx'
 import Logo from '../../components/common/Logo.jsx'
 import AsyncBoundary from '../../components/student/AsyncBoundary.jsx'
+import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../hooks/useAsync.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { studentProfile } from '../../services/index.js'
+import { PHOTO_EXT, readPhoto, validatePhoto } from '../../services/studentProfile.js'
 import { btnGhost } from '../../utils/styles.js'
 
 export default function Profile() {
@@ -23,13 +25,36 @@ function Content({ initial }) {
   const [tab, setTab] = useState('profile')
   const [cardOpen, setCardOpen] = useState(false)
   const saved = (p) => { setProfile(p); updateUser({ name: p.name, email: p.email }) }
+  const toast = useToast()
+  const photoRef = useRef(null)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const pickPhoto = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    const err = validatePhoto(file)
+    if (err) return toast(err, 'error')
+    setPhotoBusy(true)
+    try { setProfile(await studentProfile.updatePhoto(user.id, await readPhoto(file))); toast('Foto profil berhasil diperbarui.') } catch (er) { toast(er.message, 'error') } finally { setPhotoBusy(false) }
+  }
+  const removePhoto = async () => {
+    setPhotoBusy(true)
+    try { setProfile(await studentProfile.removePhoto(user.id)); toast('Foto profil dihapus.') } catch (er) { toast(er.message, 'error') } finally { setPhotoBusy(false) }
+  }
   const rows = [['Tahun Masuk', profile.entryYear], ['Kurikulum', profile.curriculum], ['Peminatan', profile.major], ['IPK Kumulatif (Sem 1-5)', `${profile.gpa} / 100`]]
 
   return (
     <div className="space-y-5">
       <Card>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="grid size-20 place-items-center rounded-2xl bg-simba-dark text-3xl font-bold text-white" aria-label="Foto profil (placeholder)">{profile.name[0]}</span>
+          <div className="flex flex-col items-center gap-1">
+            <input ref={photoRef} type="file" hidden accept={PHOTO_EXT.map((x) => `.${x}`).join(',')} onChange={pickPhoto} />
+            <button type="button" disabled={photoBusy} onClick={() => photoRef.current.click()} className="group relative size-20 overflow-hidden rounded-2xl bg-simba-dark disabled:opacity-60" aria-label="Ubah foto profil">
+              {profile.photo ? <img src={profile.photo} alt="Foto profil" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-3xl font-bold text-white">{profile.name[0]}</span>}
+              <span className="absolute inset-0 grid place-items-center bg-slate-900/50 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><Camera className="size-5" /></span>
+            </button>
+            {profile.photo && <button type="button" disabled={photoBusy} onClick={removePhoto} className="text-[11px] font-medium text-slate-500 hover:text-red-600">Hapus foto</button>}
+          </div>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap gap-2"><Pill>Siswa Aktif</Pill><Pill tone="slate">Ketua Kelas {profile.className}</Pill></p>
             <h1 className="mt-1 text-2xl font-extrabold text-slate-900">{profile.name}</h1>
