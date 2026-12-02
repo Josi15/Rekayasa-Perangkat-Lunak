@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMBA Admin – Konfigurasi Satdik & Keamanan Data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/sistem.css">
+</head>
+<body>
+<div class="layout">
+  <%- include('partials/sidebar') %>
+  <div class="main">
+    <%- include('partials/topbar') %>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <p class="crumb">SIMBA Admin › <a href="#">Konfigurasi & Pengaturan</a></p>
+          <h1><%= title %></h1>
+        </div>
+        <button class="btn btn-primary" id="btnSimpan"><i class="bi bi-shield-check"></i> Simpan Perubahan Konfigurasi</button>
+      </div>
+
+      <section class="sy-status">
+        <% status.forEach(s => { %>
+          <article>
+            <span class="sy-ic"><i class="bi <%= s.icon %>"></i></span>
+            <div><small><%= s.label.toUpperCase() %></small><strong><%= s.nilai %></strong></div>
+            <% if (s.dot) { %><i class="bi bi-circle-fill sy-dot"></i><% } %>
+            <% if (s.badge) { %><span class="pill"><%= s.badge %></span><% } %>
+            <% if (s.latensi) { %><span class="sy-lat"><i class="bi bi-lightning-charge-fill"></i><span>Latensi <b><%= s.latensi %></b></span></span><% } %>
+          </article>
+        <% }) %>
+      </section>
+
+      <nav class="sy-tabs" id="tabs">
+        <% tab.forEach((t, i) => { %><button class="sy-tab <%= i === 0 ? 'is-active' : '' %>" data-tab="<%= t.key %>"><i class="bi <%= t.icon %>"></i> <%= t.label %></button><% }) %>
+      </nav>
+
+      <div id="panel-profil" class="sy-panel">
+        <div class="sy-grid">
+          <div class="sy-left">
+            <section class="card sy-id">
+              <div class="sy-logo"><i class="bi bi-shield-shaded"></i></div>
+              <h2><%= sekolah.singkat %></h2>
+              <p class="muted"><%= sekolah.jenjangLabel %></p>
+              <p class="chips"><span class="pill"><i class="bi bi-award"></i> <%= sekolah.akreditasi %></span><span class="pill gray"><%= sekolah.jenjang %></span></p>
+              <dl class="sy-info">
+                <div><dt>NPSN Resmi</dt><dd><%= sekolah.npsn %> <i class="bi bi-check-circle green"></i></dd></div>
+                <div><dt>Bentuk Pendidikan</dt><dd><%= sekolah.bentuk %></dd></div>
+                <div><dt>Status Lembaga</dt><dd><%= sekolah.status %></dd></div>
+                <div><dt>SK Izin Operasional</dt><dd><%= sekolah.sk %></dd></div>
+              </dl>
+              <div class="sy-fav">
+                <button class="btn btn-soft" id="btnFavicon"><i class="bi bi-image"></i> Ubah Favicon (.ico)</button>
+                <button class="btn btn-soft sq" aria-label="Unduh favicon" data-toast="Favicon diunduh (simulasi)."><i class="bi bi-download"></i></button>
+                <input type="file" id="fileFavicon" accept=".ico,.png" hidden>
+              </div>
+            </section>
+            <section class="card sy-foto">
+              <div class="sy-foto-head"><strong><%= sekolah.foto.judul %></strong><span class="green"><%= sekolah.foto.wilayah %></span></div>
+              <div class="sy-img"><span><%= sekolah.foto.caption %></span></div>
+              <p class="sy-coord"><span>Koordinat Geografis Dapodik:</span><code><%= sekolah.foto.lat %>,<br><%= sekolah.foto.lng %></code></p>
+            </section>
+          </div>
+
+          <section class="card sy-form">
+            <div class="sy-fhead">
+              <span class="sy-bar"></span>
+              <div><h2>Data Induk Satuan Pendidikan & Legalitas</h2><p class="muted">Pastikan seluruh data sinkron dengan Surat Keputusan Kemenkumham & Dapodikdasmen terkini.</p></div>
+              <span class="pill sy-sync">Terakhir Sinkron: <%= sekolah.sinkron %></span>
+            </div>
+            <form id="formProfil" autocomplete="off">
+              <label class="f">Nama Resmi Satuan Pendidikan <em>*</em>
+                <span class="in"><input name="nama" value="<%= sekolah.nama %>" required><i class="bi bi-check-circle green"></i></span></label>
+              <div class="row2">
+                <label class="f">Nomor Pokok Sekolah Nasional (NPSN) <em>*</em>
+                  <span class="npsn"><span class="in"><input name="npsn" value="<%= sekolah.npsn %>" inputmode="numeric" pattern="\d{8}" title="NPSN terdiri dari 8 digit" required></span><button type="button" class="btn btn-mint" id="btnCek">Cek Kemendikbud</button></span></label>
+                <label class="f">Zona Waktu Operasional KBM <em>*</em>
+                  <span class="in"><select name="zona"><option selected><%= sekolah.zona %></option><option>Asia/Makassar (WITA - UTC+8)</option><option>Asia/Jayapura (WIT - UTC+9)</option></select></span></label>
+              </div>
+              <div class="row2">
+                <label class="f">Nama Kepala Sekolah Definitif & NIP <em>*</em>
+                  <span class="in"><input name="kepsek" value="<%= sekolah.kepsek %>" required></span></label>
+                <label class="f"><span class="sp">&nbsp;</span>
+                  <span class="in"><input name="nip" class="mono" value="<%= sekolah.nip %>" required></span></label>
+              </div>
+              <label class="f">Alamat Kampus Utama Satuan Pendidikan <em>*</em>
+                <span class="in"><textarea name="alamat" rows="2" required><%= sekolah.alamat %></textarea></span></label>
+              <div class="row2">
+                <label class="f">Nomor Telepon Institusi
+                  <span class="in"><i class="bi bi-telephone"></i><input name="telp" value="<%= sekolah.telp %>"></span></label>
+                <label class="f">Pos-el Resmi Lembaga (E-mail Satdik) <em>*</em>
+                  <span class="in"><i class="bi bi-envelope"></i><input type="email" name="email" value="<%= sekolah.email %>" required></span></label>
+              </div>
+              <div class="row2">
+                <label class="f">Situs Web Publik
+                  <span class="in"><i class="bi bi-globe2"></i><input type="url" name="web" value="<%= sekolah.web %>"></span></label>
+                <label class="f">Google Workspace for Education Domain
+                  <span class="in"><i class="bi bi-building"></i><input name="domain" value="<%= sekolah.domain %>"></span></label>
+              </div>
+              <div class="sy-cert">
+                <i class="bi bi-patch-check"></i>
+                <div><strong>Validasi Sertifikat Digital BSrE</strong><small>Sertifikat elektronik kepala sekolah terdaftar aktif hingga <%= sekolah.sertifikat.berlaku %>.</small></div>
+                <button type="button" class="btn btn-soft" data-toast="Pembaruan sertifikat belum dihubungkan ke BSrE.">Perbarui Sertifikat</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <% tab.slice(1, 4).forEach(t => { %>
+        <section class="card sy-panel sy-soon" id="panel-<%= t.key %>" hidden>
+          <i class="bi <%= t.icon %>"></i><h2><%= t.label %></h2><p class="muted">Tampilan tab ini belum didesain. Kirim desainnya untuk dilanjutkan.</p>
+        </section>
+      <% }) %>
+
+      <section class="card sy-backup" id="panel-backup">
+        <div class="sy-bhead">
+          <span class="sy-bic"><i class="bi bi-database"></i></span>
+          <div><h2><%= backup.judul %></h2><p><%= backup.ket %></p></div>
+          <div class="sy-bact">
+            <button class="btn btn-soft" id="btnUji"><i class="bi bi-diagram-3"></i> Uji Koneksi Server & SSO Kemendikbud</button>
+            <button class="btn btn-dark" id="btnDump"><i class="bi bi-arrow-down-circle"></i> Unduh Dump .SQL Terenkripsi</button>
+          </div>
+        </div>
+        <div class="sy-cards">
+          <% backup.kartu.forEach(k => { %>
+            <article>
+              <div class="k-top"><small><%= k.label.toUpperCase() %></small><i class="bi <%= k.icon %> green"></i></div>
+              <strong><%= k.judul %></strong>
+              <p><%= k.isi %></p>
+              <div class="k-foot"><span><%= k.foot %></span><b class="<%= k.mono ? 'mono' : '' %> <%= k.ok ? 'green' : '' %>"><% if (k.ok) { %><i class="bi bi-circle-fill"></i> <% } %><%= k.fv %></b><% if (k.extra) { %><span class="green"><b><%= k.extra %></b></span><% } %></div>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+
+      <p class="toast" id="toast" role="status" hidden></p>
+    </main>
+  </div>
+</div>
+<script src="/js/sistem.js"></script>
+</body>
+</html>

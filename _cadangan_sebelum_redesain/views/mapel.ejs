@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMBA Admin – Mata Pelajaran & Kurikulum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/rombel.css">
+  <link rel="stylesheet" href="/css/mapel.css">
+</head>
+<body>
+<div class="layout">
+  <%- include('partials/sidebar') %>
+  <div class="main">
+    <%- include('partials/topbar') %>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <p class="crumb">SIMBA Admin › <strong class="green">Kurikulum & Akademik</strong></p>
+          <h1><%= title %></h1>
+        </div>
+        <button class="btn btn-primary btn-lg" data-toast="Form tambah mata pelajaran belum dihubungkan ke backend."><i class="bi bi-plus-circle"></i> Tambah Mata Pelajaran</button>
+      </div>
+
+      <!-- Ringkasan -->
+      <section class="mp-sum">
+        <article class="card">
+          <div class="mp-sum-top"><div><p class="label">Total mata pelajaran</p><p class="big"><%= ringkasan.total.nilai %> <small>Mapel Aktif</small></p></div><span class="icon-box"><i class="bi bi-journal-bookmark"></i></span></div>
+          <div class="mp-mini"><span><i></i><%= ringkasan.total.wajib %> Wajib</span><span><i></i><%= ringkasan.total.peminatan %> Fase F Peminatan</span><span><i></i><%= ringkasan.total.mulok %> Mulok</span></div>
+        </article>
+        <article class="card">
+          <div class="mp-sum-top"><div><p class="label">Total beban jam (JP)</p><p class="big"><%= ringkasan.jp.total %> <small>JP / Pekan</small></p></div><span class="icon-box"><i class="bi bi-clock"></i></span></div>
+          <p class="mp-line"><i class="bi bi-bar-chart"></i> Rata-rata <%= ringkasan.jp.rata %> JP per rombel</p>
+        </article>
+        <article class="card">
+          <div class="mp-sum-top"><div><p class="label">Koordinator terplot</p><p class="big"><%= ringkasan.koordinator.total %> <small>Pendidik</small></p></div><span class="icon-box"><i class="bi bi-person-check"></i></span></div>
+          <p class="mp-line green"><i class="bi bi-check-circle"></i> <%= ringkasan.koordinator.siapKbm %>% Siap KBM Mandiri</p>
+        </article>
+        <article class="card">
+          <div class="mp-sum-top"><div><p class="label">Standar KKTP rerata</p><p class="big green"><%= ringkasan.kktp.rerata.toFixed(1) %> <small>/ 100</small></p></div><span class="icon-box"><i class="bi bi-star"></i></span></div>
+          <p class="mp-line"><i class="bi bi-flag"></i> <%= ringkasan.kktp.target %></p>
+        </article>
+      </section>
+
+      <!-- Tabel mata pelajaran -->
+      <section class="card mp-card">
+        <div class="mp-toolbar">
+          <div class="pilltabs" id="mpTabs">
+            <% tab.forEach((t, i) => { %><button class="pilltab <%= i === 0 ? 'is-active' : '' %>" data-filter="<%= t.key %>"><%= t.label %></button><% }) %>
+          </div>
+          <label class="search-box"><i class="bi bi-search"></i><input type="search" id="mpCari" placeholder="Cari nama atau kode mapel..."></label>
+          <select id="mpStatus" aria-label="Filter status modul">
+            <option value="">Semua Status Modul</option>
+            <option value="valid">Modul Ajar Valid</option>
+            <option value="review">Perlu Review Silabus</option>
+            <option value="belum">Modul Belum Diunggah</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table mp-table" id="mpTabel" data-total="<%= totalTerdaftar %>">
+            <thead><tr><th>Kode</th><th>Mata Pelajaran & Jenjang</th><th>Kelompok / Fase</th><th>Alokasi JP</th><th>KKTP</th><th>Koordinator & Tim</th><th>Status Modul Ajar</th><th>Aksi</th></tr></thead>
+            <tbody id="mpBody">
+              <% daftar.forEach(m => { const s = statusModul[m.modul]; %>
+                <tr data-fase="<%= m.fase %>" data-modul="<%= m.modul %>">
+                  <td><span class="kode"><%= m.kode %></span></td>
+                  <td class="mp-nama"><strong><%= m.nama %></strong><small><i class="bi <%= m.ikon %>"></i> <span><%= m.jenjang %></span></small></td>
+                  <td><span class="kel <%= m.kat %>"><%= m.kelompok %></span></td>
+                  <td class="jp"><strong><%= m.jp %> JP</strong><small>/ Pekan</small></td>
+                  <td><span class="kktp-b"><%= m.kktp.toFixed(1) %></span></td>
+                  <td><div class="kor"><span class="initial"><%= m.koordinator.inisial %></span><div><strong><%= m.koordinator.nama %></strong><small><%= m.koordinator.tim %></small></div></div></td>
+                  <td><span class="modul <%= s.kelas %>"><i class="bi <%= s.ikon %>"></i> <%= s.label %></span></td>
+                  <td><div class="aksi"><button aria-label="Ubah <%= m.nama %>" data-toast="Ubah <%= m.nama %> (simulasi)"><i class="bi bi-pencil"></i></button><button class="tune" aria-label="Atur <%= m.nama %>" data-toast="Pengaturan <%= m.nama %> (simulasi)"><i class="bi bi-sliders"></i></button></div></td>
+                </tr>
+              <% }) %>
+              <tr id="mpKosong" hidden><td colspan="8" class="empty">Tidak ada mata pelajaran yang cocok. Ubah kata kunci atau filter.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span id="mpInfo"></span>
+          <nav class="pages" id="mpPages" aria-label="Halaman"></nav>
+        </div>
+      </section>
+
+      <div class="mp-bottom">
+        <!-- Pengaturan KKTP -->
+        <section class="card">
+          <h2><i class="bi bi-sliders"></i> Pengaturan KKTP Global & Skema Penilaian <span class="pill"><%= kktp.tahun %></span></h2>
+          <p class="lead">Konfigurasi interval batas kelulusan Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) yang berlaku otomatis bagi seluruh penilaian sumatif sekolah.</p>
+          <div class="kktp-grid">
+            <div class="kktp-box"><small>Batas Minimal Tuntas</small><p class="v green"><%= kktp.batas.toFixed(1) %> <small>Skala 100</small></p><span class="n">Diterapkan pada rapor semester</span></div>
+            <div class="kktp-box"><small>Remedial Terjadwal</small><p class="v"><%= kktp.remedial %></p><span class="n">Per siklus penilaian sumatif</span></div>
+            <div class="kktp-box"><small>Interval Perlu Bimbingan</small><p class="v">&lt; <%= kktp.bimbingan.toFixed(1) %></p><span class="n">Intervensi pendampingan guru</span></div>
+          </div>
+          <div class="mp-foot"><span>Terakhir diubah oleh <%= kktp.diubah %></span><button class="btn" data-toast="Editor formula KKTP belum dihubungkan ke backend.">Sesuaikan Formula KKTP</button></div>
+        </section>
+
+        <!-- Sinkronisasi Dapodik -->
+        <section class="card">
+          <h2><i class="bi bi-arrow-repeat"></i> Sinkronisasi Dapodik</h2>
+          <span class="ver">Versi Dapodik: <%= dapodik.versi %></span>
+          <p class="lead">Sinkronkan referensi mata pelajaran, SK Mengajar guru, dan validasi jam linier kementerian secara otomatis tanpa duplikasi data.</p>
+          <div class="api"><span>Status Koneksi API</span><strong><%= dapodik.status %></strong></div>
+          <p class="last"><span>Sinkronisasi terakhir:</span><b><%= dapodik.terakhir %></b></p>
+          <button class="btn btn-primary block" id="btnSinkron"><i class="bi bi-arrow-repeat"></i> Sinkronkan Sekarang</button>
+        </section>
+      </div>
+
+      <p class="toast" id="toast" role="status" hidden></p>
+    </main>
+  </div>
+</div>
+<script src="/js/mapel.js"></script>
+</body>
+</html>

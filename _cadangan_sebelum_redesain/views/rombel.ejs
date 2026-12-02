@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMBA Admin – Kelas & Rombel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/rombel.css">
+</head>
+<body>
+<div class="layout">
+  <%- include('partials/sidebar') %>
+  <div class="main">
+    <%- include('partials/topbar') %>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <p class="crumb">SIMBA Admin › <strong>Manajemen Rombel & Kelas</strong></p>
+          <h1><%= title %></h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary"><i class="bi bi-plus-circle"></i> + Buat Rombel Baru</button>
+          <button class="btn btn-outline"><i class="bi bi-file-earmark-pdf"></i> Unduh Rekap Rombel (PDF)</button>
+        </div>
+      </div>
+
+      <!-- Ringkasan -->
+      <section class="rb-sum">
+        <article class="card">
+          <div class="rb-sum-top"><div><p class="label">Total rombel aktif</p><p class="big"><%= ringkasan.rombel.total %></p></div><span class="icon-box"><i class="bi bi-door-open"></i></span></div>
+          <div class="rb-note"><span>Distribusi Tingkat</span><strong>X: <%= ringkasan.rombel.X %> | XI: <%= ringkasan.rombel.XI %> | XII: <%= ringkasan.rombel.XII %></strong></div>
+        </article>
+        <article class="card">
+          <div class="rb-sum-top"><div><p class="label">Siswa terplotting</p><p class="big"><%= ringkasan.siswa.terplotting %> <small>/ <%= ringkasan.siswa.total %></small></p></div><span class="icon-box solid"><i class="bi bi-people"></i></span></div>
+          <div class="rb-progress"><div class="bar"><span style="width: <%= ringkasan.siswa.persen %>%"></span></div><strong class="green"><%= ringkasan.siswa.persen %>% Penuh</strong></div>
+        </article>
+        <article class="card">
+          <div class="rb-sum-top"><div><p class="label">Rata-rata kapasitas</p><p class="big"><%= ringkasan.kapasitas.rata %> <small>Siswa/Rbl</small></p></div><span class="icon-box gray"><i class="bi bi-pie-chart"></i></span></div>
+          <div class="rb-note plain-note"><span>Standar Maksimal Dapodik:</span><strong><%= ringkasan.kapasitas.maks %> Kuota</strong></div>
+        </article>
+        <article class="card">
+          <div class="rb-sum-top"><div><p class="label">Keterisian wali kelas</p><p class="big"><%= ringkasan.wali.terisi %> <small>/ <%= ringkasan.wali.total %></small></p></div><span class="icon-box"><i class="bi bi-person-badge"></i></span></div>
+          <p class="green rb-ok"><i class="bi bi-check-circle"></i> 100% SK Kepala Sekolah Terbit</p>
+        </article>
+      </section>
+
+      <div class="rb-grid">
+        <!-- Daftar rombel -->
+        <section class="card rb-list-card">
+          <div class="card-head">
+            <h2><i class="bi bi-list-task green"></i> Daftar Rombongan Belajar</h2>
+            <span class="pill gray-pill">24 Rombel</span>
+          </div>
+          <div class="tabs" id="rbTabs">
+            <% tab.forEach((t, i) => { %><button class="tab <%= i === 0 ? 'is-active' : '' %>" data-filter="<%= t.key %>"><%= t.label %></button><% }) %>
+          </div>
+          <label class="search-box"><i class="bi bi-search"></i><input type="search" id="rbCari" placeholder="Cari nama rombel, ruangan, atau wali..."></label>
+
+          <div class="rb-list" id="rbList">
+            <% daftar.forEach(r => { const sisa = r.kuota - r.terisi; const on = r.id === aktif.id; %>
+              <a class="rb-card <%= on ? 'is-active' : '' %>" href="/admin/rombel?id=<%= r.id %>" data-tingkat="<%= r.tingkat %>">
+                <div class="rb-card-top">
+                  <div>
+                    <h3><%= r.nama %> <span class="tag <%= r.jenis === 'Unggulan' ? 'tag-dark' : '' %>"><%= r.jenis %></span></h3>
+                    <p class="muted"><i class="bi bi-building"></i> <%= r.ruang %></p>
+                  </div>
+                  <span class="cap <%= sisa === 0 ? 'full' : '' %>"><%= r.terisi %> / <%= r.kuota %> <%= sisa === 0 ? '(PENUH)' : '(Sisa ' + sisa + ')' %></span>
+                </div>
+                <% if (on) { %>
+                  <div class="wali-box"><span class="initial"><%= r.wali.inisial %></span><div><strong><%= r.wali.nama %></strong><small>NIP <%= r.wali.nip %></small></div><i class="bi bi-check-circle green"></i></div>
+                <% } else { %>
+                  <p class="wali-line">Wali: <%= r.wali.nama %> <i class="bi bi-chevron-right"></i></p>
+                <% } %>
+              </a>
+            <% }) %>
+            <p class="rb-empty" id="rbKosong" hidden>Tidak ada rombel yang cocok.</p>
+          </div>
+        </section>
+
+        <!-- Anggota rombel -->
+        <section class="card rb-detail">
+          <div class="rb-detail-head">
+            <div>
+              <h2>Daftar Anggota Rombel: <%= aktif.nama %> <span class="pill"><%= aktif.terisi %> Siswa</span></h2>
+              <p class="muted">Tahun Ajaran 2024/2025 Genap | Kurikulum Merdeka</p>
+            </div>
+            <div class="head-actions inline">
+              <button class="btn btn-soft stack"><i class="bi bi-arrow-left-right"></i> Pindah Massal Siswa</button>
+              <button class="btn btn-primary stack"><i class="bi bi-person-plus"></i> + Tambah / Mutasi Siswa</button>
+            </div>
+          </div>
+
+          <div class="info3">
+            <div class="info"><i class="bi bi-person-badge"></i><div><small>Wali Kelas Terdaftar</small><strong><%= aktif.wali.nama.replace(/,.*/, '') %></strong></div></div>
+            <div class="info"><i class="bi bi-gender-ambiguous"></i><div><small>Komposisi Gender</small><strong><%= aktif.gender.l %> L / <%= aktif.gender.p %> P (<%= Math.round(aktif.gender.l / (aktif.gender.l + aktif.gender.p) * 100) %>%)</strong></div></div>
+            <div class="info"><i class="bi bi-graph-up-arrow"></i><div><small>Rata Capaian Kelas</small><strong class="green"><%= aktif.capaian %> (Tuntas KKTP)</strong></div></div>
+          </div>
+
+          <div class="s-filter">
+            <label class="search-box"><i class="bi bi-search"></i><input type="search" id="sCari" placeholder="Cari nama siswa, NISN, atau nomor absen..."></label>
+            <select id="sGender" aria-label="Filter gender"><option value="">Semua Gender</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+            <select id="sStatus" aria-label="Filter status"><option value="">Semua Status</option><option value="tuntas">Tuntas</option><option value="remedial">Perlu remedial</option></select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table students">
+              <thead><tr><th>NISN / Identitas</th><th>Nama Lengkap Siswa</th><th>L/P</th><th>Presensi</th><th>Nilai Rata-rata</th><th>Peran Kelas</th><th>Aksi</th></tr></thead>
+              <tbody id="sBody">
+                <% anggota.forEach(s => { %>
+                  <tr data-jk="<%= s.jk %>" data-status="<%= s.tuntas ? 'tuntas' : 'remedial' %>">
+                    <td class="mono"><%= s.nisn %></td>
+                    <td><strong><%= s.nama %></strong></td>
+                    <td><span class="jk jk-<%= s.jk %>"><%= s.jk %></span></td>
+                    <td class="green"><strong><%= s.hadir.toFixed(1) %>%</strong></td>
+                    <td><span class="nilai <%= s.tuntas ? '' : 'low' %>"><%= s.nilai.toFixed(1) %> <small><%= s.tuntas ? '(Tuntas)' : '(Remedial)' %></small></span></td>
+                    <td><span class="peran"><%= s.peran %></span></td>
+                    <td><button class="more" aria-label="Menu aksi <%= s.nama %>"><i class="bi bi-three-dots-vertical"></i></button></td>
+                  </tr>
+                <% }) %>
+                <tr id="sKosong" hidden><td colspan="7" class="empty">Tidak ada siswa yang cocok. Ubah kata kunci atau filter.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>Menampilkan <%= anggota.length %> dari <%= aktif.terisi %> siswa terdaftar</span>
+            <nav class="pages" aria-label="Halaman">
+              <button aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
+              <button class="is-active">1</button><button>2</button><button>3</button><button>4</button>
+              <button aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>
+            </nav>
+          </div>
+        </section>
+      </div>
+
+      <!-- Banner sinkronisasi -->
+      <section class="sync-banner">
+        <span class="icon-box big-icon"><i class="bi bi-arrow-repeat"></i></span>
+        <div>
+          <h3>Sinkronisasi Dapodik V.2025.c <span class="tag tag-dark">SIAP KIRIM</span></h3>
+          <p>Semua rombongan belajar telah valid dan siap dikirim ke Pusat Data Kemendikbudristek RI. Validasi terakhir: Hari ini, 09:30 WIB.</p>
+        </div>
+        <button class="btn btn-primary" id="btnKirim"><i class="bi bi-arrow-repeat"></i> Kirim Validasi Rombel ke Dapodik</button>
+      </section>
+      <p class="toast" id="toast" role="status" hidden></p>
+
+    </main>
+  </div>
+</div>
+<script src="/js/rombel.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMBA Admin – Manajemen Pengguna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pengguna.css">
+</head>
+<body>
+<div class="layout">
+  <%- include('partials/sidebar') %>
+  <div class="main">
+    <%- include('partials/topbar') %>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <p class="crumb">SIMBA Admin › <strong>Manajemen Pengguna & Akun Satdik</strong></p>
+          <h1><%= title %></h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-outline"><i class="bi bi-arrow-repeat"></i> Tarik Dapodik Kemendikbud</button>
+          <button class="btn btn-outline"><i class="bi bi-download"></i> Ekspor Data (.XLSX)</button>
+          <button class="btn btn-primary" id="btnTambah"><i class="bi bi-person-plus"></i> + Tambah Pengguna Baru</button>
+        </div>
+      </div>
+
+      <!-- Ringkasan -->
+      <section class="sum">
+        <% ringkasan.forEach(r => { %>
+          <article class="card sum-card">
+            <div>
+              <p class="label"><%= r.label %></p>
+              <p class="big"><%= r.angka %> <small><%= r.satuan %></small></p>
+            </div>
+            <span class="icon-box"><i class="bi <%= r.icon %>"></i></span>
+            <p class="sum-foot <%= r.hijau ? 'green' : '' %>"><i class="bi <%= r.footIcon %>"></i> <%= r.foot %></p>
+          </article>
+        <% }) %>
+      </section>
+
+      <!-- Filter -->
+      <section class="card filter">
+        <div class="filter-row">
+          <div class="tabs" id="roleTabs">
+            <% tab.forEach((t, i) => { %>
+              <button class="tab <%= i === 0 ? 'is-active' : '' %>" data-filter="<%= t.key %>"><%= t.label %> <span class="count"><%= t.jumlah %></span></button>
+            <% }) %>
+          </div>
+          <button class="btn btn-soft" id="btnMassal"><i class="bi bi-list-check"></i> Tindakan Massal <i class="bi bi-chevron-down"></i></button>
+        </div>
+        <div class="filter-row">
+          <label class="search-box"><i class="bi bi-search"></i><input type="search" id="cari" placeholder="Cari nama, NISN, NIP, atau surel sekolah..."></label>
+          <select id="fStatus" aria-label="Filter status akun"><option value="">Semua Status Akun (Aktif/Nonaktif)</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select>
+          <select id="fRombel" aria-label="Filter rombel"><option value="">Semua Rombel & Jenjang</option><option>X</option><option>XI</option><option>XII</option></select>
+        </div>
+      </section>
+
+      <!-- Tabel -->
+      <section class="card table-card">
+        <div class="table-wrap">
+          <table class="table users">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="cekSemua" aria-label="Pilih semua"></th>
+                <th>ID Pengguna</th><th>Nama Lengkap & Profil</th><th>Identitas Nasional</th>
+                <th>Surel Resmi Sekolah</th><th>Peran Satdik</th><th>Kelas / Penugasan</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="userBody">
+              <% daftarPengguna.forEach(u => { %>
+                <tr data-tipe="<%= u.tipe %>" data-status="<%= u.aktif ? 'aktif' : 'nonaktif' %>" data-kelas="<%= u.kelas %>">
+                  <td><input type="checkbox" class="cek" aria-label="Pilih <%= u.nama %>"></td>
+                  <td class="mono"><%= u.id %></td>
+                  <td><div class="who"><span class="initial t-<%= u.tipe %>"><%= u.inisial %></span><div><strong><%= u.nama %></strong><small><%= u.sub %></small></div></div></td>
+                  <td><span class="mono nomor"><%= u.nomor %></span><small class="mono"><%= u.labelNomor %></small></td>
+                  <td class="mono surel"><%= u.surel %></td>
+                  <td><span class="role r-<%= u.tipe %>"><%= u.peran %></span></td>
+                  <td><%= u.kelas %></td>
+                  <td><button class="more" aria-label="Menu aksi"><i class="bi bi-three-dots-vertical"></i></button></td>
+                </tr>
+              <% }) %>
+              <tr id="kosong" hidden><td colspan="8" class="empty">Tidak ada pengguna yang cocok. Ubah kata kunci atau filter.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>Menampilkan <%= paginasi.dari %>-<%= paginasi.sampai %> dari <%= paginasi.total %> pengguna</span>
+          <nav class="pages" aria-label="Halaman">
+            <button aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
+            <button class="is-active">1</button><button>2</button><button>3</button><span>...</span><button><%= paginasi.halaman %></button>
+            <button aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Formulir -->
+      <section class="card" id="formulir">
+        <div class="card-head">
+          <div>
+            <h2>Formulir Pendaftaran Akun Cepat & Bulk Impor CSV</h2>
+            <p class="muted">Pendaftaran kilat satuan atau impor massal data civitas melalui skema terstandar Kemendikbudristek.</p>
+          </div>
+          <a href="#" class="link-live"><i class="bi bi-download"></i> Unduh Template CSV SIMBA (.CSV)</a>
+        </div>
+        <div class="form-grid">
+          <form class="panel" id="formAkun" novalidate>
+            <p class="panel-title">Registrasi manual akun baru</p>
+            <div class="fields">
+              <label>Nama Lengkap & Gelar<input name="nama" required placeholder="mis. Muhammad Raihan, S.Pd."></label>
+              <label>Nomor Identitas (NIP / NUPTK / NISN)<input name="nomor" required inputmode="numeric" placeholder="18 Digit NIP atau 10 Digit NISN"></label>
+              <label>Surel Resmi Domain Sekolah<input name="surel" type="email" required placeholder="nama.pengguna@sman1.sch.id"></label>
+              <label>Peran Penugasan Satdik
+                <select name="peran"><% opsiPeran.forEach(o => { %><option><%= o %></option><% }) %></select>
+              </label>
+            </div>
+            <p class="form-msg" id="formMsg" role="alert" hidden></p>
+            <div class="form-foot">
+              <label class="check"><input type="checkbox" name="kirim" checked> Kirim kredensial sandi otomatis via email terdaftar</label>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-person-check"></i> Simpan & Terbitkan Akun Baru</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <p class="panel-title">Unggah file CSV massal</p>
+            <label class="drop" id="drop">
+              <input type="file" id="csvFile" accept=".csv" hidden>
+              <span class="icon-box round"><i class="bi bi-file-earmark-arrow-up"></i></span>
+              <strong id="dropTitle">Tarik & lepas file CSV ke sini</strong>
+              <small id="dropSub">atau telusuri folder penyimpanan komputer (Maks 15MB)</small>
+            </label>
+            <div class="note"><strong><i class="bi bi-info-circle"></i> Ketentuan Format</strong>
+              <p>Pastikan kolom NISN/NIP unik dan tidak duplikat dengan akun Dapodik lama untuk menghindari penolakan sinkronisasi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script src="/js/pengguna.js"></script>
+</body>
+</html>
